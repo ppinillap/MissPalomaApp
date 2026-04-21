@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miss Paloma - Ejercicios de Inglés</title>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9B59B6;
+            --primary-light: #BB8FCE;
+            --primary-dark: #7D3C98;
+            --secondary: #E91E8D;
+            --accent: #FF6B9D;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --bg: #FFF5F9;
+            --card: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --text-muted: #B2BEC3;
+            --shadow: 0 8px 30px rgba(155, 89, 182, 0.15);
+            --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 8px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.05)
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-5px)
+            }
+
+            75% {
+                transform: translateX(5px)
+            }
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1
+            }
+
+            100% {
+                transform: translateY(-200px) rotate(720deg);
+                opacity: 0
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--primary-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confetti 1.5s ease-out forwards;
+            z-index: 1000;
+        }
+
+        /* LOGIN */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #9B59B6, #BB8FCE 50%, #E91E8D);
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(155, 89, 182, 0.25);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 40px 24px;
+            color: white;
+            text-align: center;
+        }
+
+        .login-header .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .login-header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            opacity: 0.95;
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .login-body {
+            padding: 28px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-xs);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            background: #FFF9FC;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-xs);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background: #FFF9FC;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%239B59B6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-xs);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background: #FFF9FC;
+            min-height: 100px;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper .toggle-pass {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .firebase-status {
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .firebase-status.connected {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .firebase-status.disconnected {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.3);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #F0F0F5;
+            color: var(--text-light);
+        }
+
+        .btn-secondary:hover {
+            background: #E8E8F0;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-ghost:hover {
+            text-decoration: underline;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-weight: 600;
+            z-index: 300;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast-success {
+            background: var(--success);
+        }
+
+        .toast-error {
+            background: var(--danger);
+        }
+
+        .toast-info {
+            background: var(--primary);
+        }
+
+        /* TEACHER */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-logo {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-logo h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            display: block;
+            margin-top: 4px;
+            margin-left: 38px;
+            font-style: italic;
+        }
+
+        .sidebar-nav {
+            padding: 0 12px;
+        }
+
+        .sidebar-item {
+            padding: 12px 16px;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.25);
+            font-weight: 600;
+        }
+
+        .sidebar-item .icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 16px 24px;
+        }
+
+        .main-panel {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        .panel-header {
+            background: white;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #F0E6F5;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .panel-header h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .panel-content {
+            padding: 32px;
+            max-width: 1200px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+            background: rgba(155, 89, 182, 0.1);
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .activity-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            cursor: default;
+            border-left: 4px solid var(--primary);
+        }
+
+        .activity-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            background: rgba(155, 89, 182, 0.1);
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-info h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .activity-info p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .activity-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-vocab {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-grammar {
+            background: rgba(233, 30, 141, 0.1);
+            color: var(--secondary);
+        }
+
+        .badge-reading {
+            background: rgba(255, 107, 157, 0.1);
+            color: var(--accent);
+        }
+
+        .badge-listening {
+            background: rgba(243, 156, 18, 0.15);
+            color: #D35400;
+        }
+
+        .badge-writing {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .badge-group {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--primary);
+        }
+
+        .activity-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn-edit {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--primary);
+        }
+
+        .action-btn-delete {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn-preview {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .group-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .group-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary);
+        }
+
+        .group-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .group-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .group-card p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        .group-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .group-stat {
+            font-size: 0.8rem;
+        }
+
+        .group-stat strong {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .group-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .create-form {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            max-width: 800px;
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #F0E6F5;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .form-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .question-builder {
+            background: #FFF9FC;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .question-builder:focus-within {
+            border-color: var(--primary-light);
+            background: white;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .question-number {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .remove-question {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .remove-question:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .options-grid-builder {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #D1D1E0;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .option-radio.selected {
+            border-color: var(--success);
+            background: var(--success);
+        }
+
+        .option-radio.selected::after {
+            content: '✓';
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .option-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-xs);
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .option-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* RESULTS */
+        .results-table-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table th {
+            background: #FFF9FC;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: var(--text-light);
+            border-bottom: 2px solid #F0E6F5;
+            white-space: nowrap;
+        }
+
+        .results-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #F0E6F5;
+            font-size: 0.88rem;
+            vertical-align: top;
+        }
+
+        .results-table tr:hover td {
+            background: rgba(155, 89, 182, 0.03);
+        }
+
+        .score-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            display: inline-block;
+        }
+
+        .score-high {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .score-mid {
+            background: rgba(243, 156, 18, 0.15);
+            color: #D35400;
+        }
+
+        .score-low {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .day-group {
+            margin-bottom: 32px;
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: var(--radius-sm);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .day-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .day-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .day-stats span {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+        }
+
+        /* FULLSCREEN OVERLAY FOR RESULTS */
+        .fullscreen-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            padding: 0;
+        }
+
+        .fullscreen-overlay.active {
+            display: flex;
+        }
+
+        .fullscreen-panel {
+            background: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .fullscreen-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .fullscreen-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .fullscreen-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .fullscreen-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .fullscreen-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .response-detail-modal h3 {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #F0E6F5;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .response-question {
+            padding: 14px;
+            border: 1px solid #E8D5F0;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            background: #FFF9FC;
+        }
+
+        .response-question .rq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .response-question .rq-number {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.82rem;
+        }
+
+        .response-question .rq-status {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .response-question .rq-question {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .response-question .rq-answer {
+            font-size: 0.88rem;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .response-question .rq-answer.correct {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+            border-left: 3px solid var(--success);
+        }
+
+        .response-question .rq-answer.incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+            border-left: 3px solid var(--danger);
+        }
+
+        .response-question .rq-answer .rq-label {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .response-question .rq-correct {
+            font-size: 0.82rem;
+            margin-top: 4px;
+            color: var(--text-light);
+        }
+
+        .response-question .rq-correct strong {
+            color: var(--success);
+        }
+
+        .participant-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .participant-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .participant-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #E8D5F0;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .participant-tab.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .participant-tab:hover:not(.active) {
+            border-color: var(--primary-light);
+        }
+
+        /* STUDENT */
+        .student-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(155, 89, 182, 0.3);
+        }
+
+        .student-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .student-nav {
+            display: flex;
+            gap: 8px;
+            padding: 16px 24px;
+            overflow-x: auto;
+        }
+
+        .student-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .student-nav-tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid transparent;
+            background: var(--card);
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .student-nav-tab:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .student-nav-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .student-content {
+            padding: 8px 24px 100px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .student-page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .student-page.active {
+            display: block;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary), #BB8FCE 50%, var(--secondary));
+            border-radius: var(--radius);
+            padding: 28px;
+            color: white;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            position: relative;
+            font-weight: 700;
+        }
+
+        .welcome-banner p {
+            opacity: 0.95;
+            font-size: 0.95rem;
+            position: relative;
+            font-style: italic;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .category-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid var(--primary);
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .category-card.vocab::before {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .category-card.grammar::before {
+            background: linear-gradient(90deg, var(--secondary), #F06292);
+        }
+
+        .category-card.reading::before {
+            background: linear-gradient(90deg, var(--accent), #FF8FAB);
+        }
+
+        .category-card.listening::before {
+            background: linear-gradient(90deg, var(--warning), #FFB74D);
+        }
+
+        .category-card.writing::before {
+            background: linear-gradient(90deg, var(--success), #66BB6A);
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+        }
+
+        .category-card.vocab .category-icon {
+            background: rgba(155, 89, 182, 0.12);
+        }
+
+        .category-card.grammar .category-icon {
+            background: rgba(233, 30, 141, 0.12);
+        }
+
+        .category-card.reading .category-icon {
+            background: rgba(255, 107, 157, 0.12);
+        }
+
+        .category-card.listening .category-icon {
+            background: rgba(243, 156, 18, 0.15);
+        }
+
+        .category-card.writing .category-icon {
+            background: rgba(46, 204, 113, 0.12);
+        }
+
+        .category-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .category-card p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: none;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+            transform: translateX(-3px);
+        }
+
+        .exercise-progress {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #F0E6F5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .score-display {
+            background: var(--card);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
+
+        .question-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.4s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-type {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .question-hint {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-sm);
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-light);
+            background: rgba(155, 89, 182, 0.04);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: rgba(46, 204, 113, 0.08);
+            animation: pulse 0.3s;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.08);
+            animation: shake 0.3s;
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #F0E6F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: var(--danger);
+            color: white;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            background: #FFF9FC;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+            background: white;
+        }
+
+        .input-field.correct {
+            border-color: var(--success);
+            background: rgba(46, 204, 113, 0.04);
+        }
+
+        .input-field.incorrect {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.04);
+        }
+
+        .textarea-field {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            min-height: 120px;
+            resize: vertical;
+            background: #FFF9FC;
+        }
+
+        .textarea-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+            background: white;
+        }
+
+        .feedback {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-top: 16px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.08);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+
+        .feedback.incorrect {
+            background: rgba(231, 76, 60, 0.08);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 24px;
+        }
+
+        .flashcard {
+            width: 100%;
+            min-height: 200px;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            min-height: 200px;
+            backface-visibility: hidden;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 32px;
+        }
+
+        .flashcard-front {
+            background: var(--card);
+            box-shadow: var(--shadow);
+            border: 2px solid #E8D5F0;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-word {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .flashcard-phonetic {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .flashcard-meaning {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .flashcard-example {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .matching-item {
+            padding: 14px;
+            border: 2px solid #E8D5F0;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 500;
+            background: white;
+        }
+
+        .matching-item:hover {
+            border-color: var(--primary-light);
+        }
+
+        .matching-item.selected {
+            border-color: var(--primary);
+            background: rgba(155, 89, 182, 0.08);
+        }
+
+        .matching-item.matched {
+            border-color: var(--success);
+            background: rgba(46, 204, 113, 0.08);
+            pointer-events: none;
+        }
+
+        .matching-item.wrong {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.08);
+            animation: shake 0.3s;
+        }
+
+        .sentence-area {
+            min-height: 60px;
+            background: #FFF9FC;
+            border: 2px dashed #E8D5F0;
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .word-chip {
+            padding: 8px 14px;
+            background: white;
+            border: 2px solid var(--primary-light);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .word-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .word-chip.placed {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .results-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 40px 32px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            animation: slideUp 0.5s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .results-emoji {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .results-subtitle {
+            color: var(--text-light);
+            margin-bottom: 32px;
+            font-style: italic;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .result-stat {
+            padding: 16px;
+            background: #FFF9FC;
+            border-radius: var(--radius-sm);
+        }
+
+        .result-stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .result-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .result-stat.correct .result-stat-value {
+            color: var(--success);
+        }
+
+        .result-stat.incorrect .result-stat-value {
+            color: var(--danger);
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-panel {
+                margin-left: 0;
+            }
+
+            .panel-content {
+                padding: 20px 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .options-grid-builder {
+                grid-template-columns: 1fr;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .matching-container {
+                grid-template-columns: 1fr;
+            }
+
+            .results-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .student-content {
+                padding: 8px 16px 100px;
+            }
+
+            .group-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .results-table {
+                font-size: 0.75rem;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 8px 10px;
+            }
+
+            .day-header {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+
+            .fullscreen-panel {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <p style="color:var(--text-light);font-weight:600;">Conectando...</p>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginPage" class="login-page hidden">
+        <div class="login-wrapper">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="avatar">🕊️</div>
+                    <h1>Miss Paloma</h1>
+                    <p>Ejercicios y práctica en inglés ✨</p>
+                </div>
+                <div class="login-body">
+                    <div id="studentLogin">
+                        <div class="form-group"><label>👤 Tu nombre</label><input type="text" class="form-input"
+                                id="studentNameInput" placeholder="Escribe tu nombre completo"></div>
+                        <div class="form-group"><label>👥 Tu grupo</label><select class="form-select"
+                                id="studentGroupSelect">
+                                <option value="">-- Selecciona tu grupo --</option>
+                            </select></div>
+                        <button class="btn btn-primary" onclick="loginStudent()">🚀 Comenzar a Practicar</button>
+                        <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #F0E6F5;">
+                            <button class="btn-ghost" onclick="showTeacherLogin()">👩‍ Acceso Docente</button>
+                        </div>
+                        <div id="firebaseStatus" class="firebase-status disconnected">⚪ Conectando...</div>
+                    </div>
+                    <div id="teacherLogin" class="hidden">
+                        <div class="form-group"><label>🔒 Contraseña</label>
+                            <div class="password-wrapper"><input type="password" class="form-input"
+                                    id="teacherPassInput" placeholder="Ingresa la contraseña"><button
+                                    class="toggle-pass" onclick="togglePassword()">👁️</button></div>
+                            <div class="login-error" id="loginError">❌ Contraseña incorrecta</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="loginTeacher()">Ingresar al Panel →</button>
+                        <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #F0E6F5;">
+                            <button class="btn-ghost" onclick="showStudentLogin()">← Volver a Estudiante</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER DASHBOARD -->
+    <div id="teacherDashboard" class="hidden">
+        <div class="dashboard-layout">
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-logo">
+                    <h2>🕊️ Miss Paloma</h2><span>Panel de Control</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="sidebar-item active" onclick="showTeacherPage('overview')"><span class="icon">📊</span>
+                        Resumen</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('groups')"><span class="icon">👥</span> Mis
+                        Grupos</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('create')"><span class="icon">➕</span> Crear
+                        Actividad</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('myActivities')"><span class="icon">📋</span>
+                        Actividades</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('results')"><span class="icon">📈</span>
+                        Resultados</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('allParticipants')"><span class="icon">👥</span>
+                        Todos los Participantes</div>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-item" onclick="showTeacherPage('vocabulary')"><span class="icon">📝</span>
+                        Vocabulario</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('grammar')"><span class="icon">📖</span>
+                        Gramática</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('reading')"><span class="icon">📕</span> Lectura
+                    </div>
+                    <div class="sidebar-item" onclick="showTeacherPage('listening')"><span class="icon">🎧</span>
+                        Escucha</div>
+                    <div class="sidebar-item" onclick="showTeacherPage('writing')"><span class="icon">✍️</span>
+                        Escritura</div>
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-item" onclick="logout()"><span class="icon">🚪</span> Cerrar Sesión</div>
+                </nav>
+            </aside>
+            <main class="main-panel">
+                <header class="panel-header">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                        <h1 id="panelTitle">📊 Resumen</h1>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="logout()">Salir</button>
+                </header>
+                <div class="panel-content">
+                    <div class="teacher-page active" id="page-overview"></div>
+                    <div class="teacher-page hidden" id="page-groups"></div>
+                    <div class="teacher-page hidden" id="page-create"></div>
+                    <div class="teacher-page hidden" id="page-myActivities"></div>
+                    <div class="teacher-page hidden" id="page-results"></div>
+                    <div class="teacher-page hidden" id="page-allParticipants"></div>
+                    <div class="teacher-page hidden" id="page-vocabulary"></div>
+                    <div class="teacher-page hidden" id="page-grammar"></div>
+                    <div class="teacher-page hidden" id="page-reading"></div>
+                    <div class="teacher-page hidden" id="page-listening"></div>
+                    <div class="teacher-page hidden" id="page-writing"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- STUDENT VIEW -->
+    <div id="studentView" class="hidden">
+        <header class="student-header">
+            <div class="student-logo">🕊️ Miss Paloma</div>
+            <div style="display:flex;align-items:center;gap:12px;color:white;">
+                <span id="studentDisplayName" style="font-weight:600;"></span>
+                <span style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-size:0.85rem;"
+                    id="studentGroupBadge">Grupo</span>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:none;"
+                    onclick="logout()">Salir</button>
+            </div>
+        </header>
+        <nav class="student-nav" id="studentNav">
+            <button class="student-nav-tab active" onclick="showStudentPage('home')">🏠 Inicio</button>
+            <button class="student-nav-tab" onclick="showStudentPage('vocabulary')">📝 Vocabulario</button>
+            <button class="student-nav-tab" onclick="showStudentPage('grammar')">📖 Gramática</button>
+            <button class="student-nav-tab" onclick="showStudentPage('reading')">📕 Lectura</button>
+            <button class="student-nav-tab" onclick="showStudentPage('listening')">🎧 Escucha</button>
+            <button class="student-nav-tab" onclick="showStudentPage('writing')">✍️ Escritura</button>
+            <button class="student-nav-tab" onclick="showStudentPage('myResults')">📈 Mis Resultados</button>
+        </nav>
+        <main class="student-content">
+            <div class="student-page active" id="spage-home"></div>
+            <div class="student-page" id="spage-vocabulary"></div>
+            <div class="student-page" id="spage-grammar"></div>
+            <div class="student-page" id="spage-reading"></div>
+            <div class="student-page" id="spage-listening"></div>
+            <div class="student-page" id="spage-writing"></div>
+            <div class="student-page" id="spage-myResults"></div>
+        </main>
+    </div>
+
+    <!-- FULLSCREEN OVERLAY (Replaces modal for results) -->
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <div class="fullscreen-panel">
+            <div class="fullscreen-header">
+                <h2 id="fullscreenTitle">📋 Respuestas</h2>
+                <button class="fullscreen-close" onclick="closeFullscreen()">✕ Cerrar</button>
+            </div>
+            <div class="fullscreen-body" id="fullscreenBody"></div>
+        </div>
+    </div>
+
+    <!-- SMALL MODAL (for group/activity edit only) -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+        // ==================== 🔥 FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyATpFcm2tXS3wnN_jBkyOFfMpaOzU1qvD4",
+            authDomain: "app-ingles-dd9d0.firebaseapp.com",
+            projectId: "app-ingles-dd9d0",
+            storageBucket: "app-ingles-dd9d0.firebasestorage.app",
+            messagingSenderId: "980180413316",
+            appId: "1:980180413316:web:f9dc0711181358b0b50bd1"
+        };
+
+        // ==================== ESTADO GLOBAL ====================
+        let db = null;
+        let useFirebase = false;
+        let DB = { groups: [], activities: [], results: [] };
+        const TEACHER_PASSWORD = 'paloma0610';
+
+        // ==================== INICIALIZACIÓN FIREBASE ====================
+        async function initFirebase() {
+            try {
+                if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "TU_API_KEY") {
+                    firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore();
+                    useFirebase = true;
+                    db.enablePersistence().catch(() => { });
+                    console.log("✅ Firebase conectado");
+                    return true;
+                }
+            } catch (e) { console.error("❌ Error Firebase:", e); }
+            return false;
+        }
+
+        // ==================== DATA LAYER ====================
+        async function loadInitialData() {
+            await initFirebase();
+            if (useFirebase && db) {
+                try {
+                    const [groupsSnap, actsSnap, resSnap] = await Promise.all([
+                        db.collection('groups').orderBy('createdAt', 'desc').get(),
+                        db.collection('activities').orderBy('createdAt', 'desc').get(),
+                        db.collection('results').orderBy('date', 'desc').get()
+                    ]);
+                    DB.groups = groupsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    DB.activities = actsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    DB.results = resSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (DB.groups.length === 0) await seedInitialData();
+                } catch (e) { console.error("Error Firebase, usando local", e); loadLocalData(); }
+            } else { loadLocalData(); }
+
+            document.getElementById('loadingScreen').style.opacity = '0';
+            setTimeout(() => { document.getElementById('loadingScreen').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); }, 300);
+            updateFirebaseStatus(); populateStudentGroupSelect();
+        }
+
+        function loadLocalData() {
+            const s = localStorage.getItem('misspaloma_db_v6');
+            if (s) { DB = JSON.parse(s); return; }
+            seedInitialData();
+        }
+        function saveLocalCache() { localStorage.setItem('misspaloma_db_v6', JSON.stringify(DB)); }
+
+        async function saveToFirestore(collection, data, id = null) {
+            saveLocalCache();
+            if (!useFirebase || !db) return id;
+            try {
+                const docRef = id ? db.collection(collection).doc(id) : db.collection(collection).doc();
+                await docRef.set({ ...data, id: docRef.id, updatedAt: new Date().toISOString() });
+                return docRef.id;
+            } catch (e) { return Date.now().toString(); }
+        }
+        async function deleteFromFirestore(collection, id) { if (!useFirebase || !db) return; try { await db.collection(collection).doc(id).delete(); } catch (e) { } }
+
+        async function seedInitialData() {
+            DB.groups = [
+                { id: '1', name: 'Grupo A - Lunes y Miércoles', description: 'Clase matutina', createdAt: new Date().toISOString() },
+                { id: '2', name: 'Grupo B - Martes y Jueves', description: 'Clase vespertina', createdAt: new Date().toISOString() },
+                { id: '3', name: 'Grupo C - Viernes', description: 'Clase intensiva', createdAt: new Date().toISOString() }
+            ];
+            DB.activities = [
+                {
+                    id: '101', title: 'Vocabulario - Animales', type: 'vocabulary', groupId: '1', createdAt: new Date().toISOString(), questions: [
+                        { type: 'choice', question: '¿Qué significa "Butterfly"?', hint: 'Es un insecto', options: ['Mariposa', 'Libélula', 'Abeja', 'Araña'], correct: 0 },
+                        { type: 'choice', question: '¿Qué significa "Whale"?', hint: 'Animal marino grande', options: ['Delfín', 'Pulpo', 'Ballena', 'Tiburón'], correct: 2 },
+                        { type: 'flashcard', word: 'Elephant', phonetic: '/ˈelɪfənt/', meaning: 'Elefante', example: 'The elephant is very big.' },
+                        { type: 'choice', question: '¿Qué animal es "Owl"?', hint: 'Ave nocturna', options: ['Águila', 'Búho', 'Paloma', 'Cuervo'], correct: 1 },
+                        { type: 'input', question: 'Escribe en inglés: "Perro"', hint: '3 letras', answer: 'dog' }
+                    ]
+                },
+                {
+                    id: '102', title: 'Present Simple', type: 'grammar', groupId: '1', createdAt: new Date().toISOString(), questions: [
+                        { type: 'fill', sentence: 'She ___ to school every day.', hint: 'Present simple', options: ['go', 'goes', 'going', 'gone'], correct: 1 },
+                        { type: 'fill', sentence: 'They ___ football on weekends.', hint: 'Present simple', options: ['plays', 'play', 'playing', 'played'], correct: 1 },
+                        { type: 'fill', sentence: 'He ___ speak English well.', hint: 'Negativo', options: ["don't", "doesn't", "isn't", "aren't"], correct: 1 },
+                        { type: 'fill', sentence: '___ you like ice cream?', hint: 'Pregunta', options: ['Do', 'Does', 'Is', 'Are'], correct: 0 },
+                        { type: 'fill', sentence: 'My mother ___ dinner every evening.', hint: 'Present simple', options: ['cook', 'cooks', 'cooking', 'cooked'], correct: 1 }
+                    ]
+                },
+                {
+                    id: '103', title: 'Lectura - Mi Rutina', type: 'reading', groupId: '2', createdAt: new Date().toISOString(),
+                    passage: 'My name is Carlos and I live in Madrid. Every morning I wake up at 7 o\'clock and take a shower. After breakfast, I go to work by bus. I work at a small office downtown. At lunchtime, I usually eat at a restaurant near my office. On weekends, I visit my family and go hiking in the mountains.',
+                    questions: [
+                        { type: 'choice', question: 'Where does Carlos live?', options: ['Barcelona', 'Madrid', 'Seville', 'Valencia'], correct: 1 },
+                        { type: 'choice', question: 'How does he go to work?', options: ['By car', 'By train', 'By bus', 'Walking'], correct: 2 },
+                        { type: 'choice', question: 'What does he do on weekends?', options: ['Works', 'Sleeps', 'Visits family and goes hiking', 'Goes to cinema'], correct: 2 },
+                        { type: 'choice', question: 'What time does he wake up?', options: ['6 AM', '7 AM', '8 AM', '9 AM'], correct: 1 },
+                        { type: 'choice', question: 'Where does he eat lunch?', options: ['At home', 'At a restaurant near his office', 'At school', 'In the park'], correct: 1 }
+                    ]
+                },
+                {
+                    id: '104', title: 'Listening - Restaurante', type: 'listening', groupId: '2', createdAt: new Date().toISOString(),
+                    audioText: 'Good evening! Welcome to Bella Italia restaurant. I will be your waiter tonight. Can I start you off with something to drink? We have water, juice, wine, and beer. For appetizers, I recommend our bruschetta or the garlic bread. Our special today is the grilled salmon with roasted vegetables. All our pasta is homemade.',
+                    questions: [
+                        { type: 'choice', question: 'Where is the customer?', options: ['At a hotel', 'At a restaurant', 'At a bar', 'At a cafe'], correct: 1 },
+                        { type: 'choice', question: 'What drinks are available?', options: ['Coffee and tea', 'Water, juice, wine, and beer', 'Only soft drinks', 'Milk and juice'], correct: 1 },
+                        { type: 'choice', question: 'What is the special today?', options: ['Pizza', 'Grilled salmon', 'Chicken', 'Steak'], correct: 1 },
+                        { type: 'choice', question: 'What is special about the pasta?', options: ['Imported', 'Homemade', 'Vegetarian', 'Free'], correct: 1 }
+                    ]
+                },
+                {
+                    id: '105', title: 'Escritura - Traducciones', type: 'writing', groupId: '3', createdAt: new Date().toISOString(), questions: [
+                        { type: 'translate', prompt: 'Traduce al inglés: "Yo tengo un gato negro"', answer: 'i have a black cat' },
+                        { type: 'translate', prompt: 'Traduce al inglés: "Ella va al supermercado los sábados"', answer: 'she goes to the supermarket on saturdays' },
+                        { type: 'sentence', words: ['I', 'usually', 'wake up', 'at', "7 o'clock"], sentence: 'I usually wake up at 7 o\'clock' },
+                        { type: 'translate', prompt: 'Traduce al inglés: "¿Puedes ayudarme por favor?"', answer: 'can you help me please' },
+                        { type: 'sentence', words: ['They', 'are playing', 'football', 'in', 'the park'], sentence: 'They are playing football in the park' }
+                    ]
+                },
+                {
+                    id: '106', title: 'Vocabulario - Viajes', type: 'vocabulary', groupId: '2', createdAt: new Date().toISOString(), questions: [
+                        { type: 'choice', question: '¿Qué significa "Airport"?', hint: 'Transporte', options: ['Estación', 'Aeropuerto', 'Puerto', 'Hotel'], correct: 1 },
+                        { type: 'choice', question: '¿Qué significa "Luggage"?', hint: 'En el aeropuerto', options: ['Boleto', 'Equipaje', 'Pasaporte', 'Ventanilla'], correct: 1 },
+                        { type: 'input', question: 'Escribe en inglés: "Pasaporte"', hint: 'Empieza con P', answer: 'passport' },
+                        { type: 'matching', title: 'Relaciona palabras de viaje', pairs: [{ left: 'Flight', right: 'Vuelo' }, { left: 'Ticket', right: 'Boleto' }, { left: 'Hotel', right: 'Hotel' }] },
+                        { type: 'flashcard', word: 'Journey', phonetic: '/ˈdʒɜrni/', meaning: 'Viaje', example: 'It was a long journey.' }
+                    ]
+                }
+            ];
+            saveLocalCache();
+            if (useFirebase && db) {
+                try {
+                    const batch = db.batch();
+                    DB.groups.forEach(g => { const ref = db.collection('groups').doc(g.id); batch.set({ ...g, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); });
+                    DB.activities.forEach(a => { const ref = db.collection('activities').doc(a.id); batch.set({ ...a, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); });
+                    await batch.commit();
+                } catch (e) { }
+            }
+        }
+
+        function updateFirebaseStatus() {
+            const el = document.getElementById('firebaseStatus'); if (!el) return;
+            if (useFirebase && db) { el.className = 'firebase-status connected'; el.textContent = '🟢 Conectado'; }
+            else { el.className = 'firebase-status disconnected'; el.textContent = '⚪ Modo local'; }
+        }
+
+        // ==================== UTILS ====================
+        function showToast(msg, type = 'info') { const t = document.createElement('div'); t.className = `toast toast-${type}`; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+        function shuffleArray(arr) { const s = [...arr]; for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[s[i], s[j]] = [s[j], s[i]]; } return s; }
+        function createConfetti() { const colors = ['#9B59B6', '#E91E8D', '#FF6B9D', '#F39C12', '#2ECC71', '#E74C3C']; for (let i = 0; i < 30; i++) { const c = document.createElement('div'); c.className = 'confetti-piece'; c.style.left = Math.random() * 100 + 'vw'; c.style.top = (50 + Math.random() * 30) + 'vh'; c.style.background = colors[Math.floor(Math.random() * colors.length)]; c.style.animationDelay = Math.random() * 0.5 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 2000); } }
+        function getCategoryName(t) { return { vocabulary: 'Vocabulario', grammar: 'Gramática', reading: 'Lectura', listening: 'Escucha', writing: 'Escritura' }[t] || t; }
+        function getTypeIcon(t) { return { vocabulary: '📝', grammar: '📖', reading: '📕', listening: '🎧', writing: '✍️' }[t] || '📋'; }
+        function getTypeBadgeClass(t) { return { vocabulary: 'vocab', grammar: 'grammar', reading: 'reading', listening: 'listening', writing: 'writing' }[t] || 'vocab'; }
+        function getGroupName(id) { const g = DB.groups.find(x => x.id == id); return g ? g.name : 'Sin grupo'; }
+        function formatDate(d) { return new Date(d).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
+        function formatDateShort(d) { return new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }); }
+        function formatTime(d) { return new Date(d).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
+        function getDateKey(d) { return new Date(d).toISOString().split('T')[0]; }
+
+        // ==================== FULLSCREEN OVERLAY ====================
+        function openFullscreen(title, contentHTML) {
+            document.getElementById('fullscreenTitle').innerHTML = title;
+            document.getElementById('fullscreenBody').innerHTML = contentHTML;
+            document.getElementById('fullscreenOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFullscreen() {
+            document.getElementById('fullscreenOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ==================== LOGIN ====================
+        function showStudentLogin() { document.getElementById('studentLogin').classList.remove('hidden'); document.getElementById('teacherLogin').classList.add('hidden'); document.getElementById('loginError').style.display = 'none'; }
+        function showTeacherLogin() { document.getElementById('studentLogin').classList.add('hidden'); document.getElementById('teacherLogin').classList.remove('hidden'); document.getElementById('teacherPassInput').value = ''; }
+        function togglePassword() { const i = document.getElementById('teacherPassInput'); const b = document.querySelector('.toggle-pass'); if (i.type === 'password') { i.type = 'text'; b.textContent = '🙈'; } else { i.type = 'password'; b.textContent = '👁️'; } }
+        function populateStudentGroupSelect() { const sel = document.getElementById('studentGroupSelect'); sel.innerHTML = '<option value="">-- Selecciona tu grupo --</option>'; DB.groups.forEach(g => { sel.innerHTML += `<option value="${g.id}">${g.name}</option>`; }); }
+        function loginTeacher() { if (document.getElementById('teacherPassInput').value !== TEACHER_PASSWORD) { document.getElementById('loginError').style.display = 'block'; return; } document.getElementById('loginError').style.display = 'none'; showView('teacher'); updateTeacherDashboard(); showTeacherPage('overview'); }
+        function loginStudent() { const name = document.getElementById('studentNameInput').value.trim(); const groupId = document.getElementById('studentGroupSelect').value; if (!name) { showToast('Ingresa tu nombre', 'error'); return; } if (!groupId) { showToast('Selecciona tu grupo', 'error'); return; } window.currentStudent = { name, groupId }; showView('student'); updateStudentHome(); }
+        function showView(view) { document.getElementById('loginPage').classList.add('hidden'); document.getElementById('teacherDashboard').classList.add('hidden'); document.getElementById('studentView').classList.add('hidden'); if (view === 'teacher') document.getElementById('teacherDashboard').classList.remove('hidden'); else { document.getElementById('studentView').classList.remove('hidden'); document.getElementById('studentDisplayName').textContent = window.currentStudent.name; const g = DB.groups.find(x => x.id == window.currentStudent.groupId); document.getElementById('studentGroupBadge').textContent = g ? g.name.split(' - ')[0] : ''; } }
+        function logout() { window.currentStudent = null; window.exerciseState = null; window.previewMode = false; document.getElementById('loginPage').classList.remove('hidden'); document.getElementById('teacherDashboard').classList.add('hidden'); document.getElementById('studentView').classList.add('hidden'); }
+
+        // ==================== TEACHER NAV ====================
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); }
+        function showTeacherPage(page) {
+            document.querySelectorAll('.teacher-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            const map = { overview: 0, groups: 1, create: 2, myActivities: 3, results: 4, allParticipants: 5, vocabulary: 7, grammar: 8, reading: 9, listening: 10, writing: 11 };
+            const items = document.querySelectorAll('.sidebar-item');
+            if (map[page] !== undefined && items[map[page]]) items[map[page]].classList.add('active');
+            const titles = { overview: '📊 Resumen', groups: '👥 Mis Grupos', create: '➕ Crear Actividad', myActivities: '📋 Actividades', results: '📈 Resultados por Día', allParticipants: '👥 Todos los Participantes', vocabulary: '📝 Vocabulario', grammar: '📖 Gramática', reading: '📕 Lectura', listening: '🎧 Escucha', writing: '✍️ Escritura' };
+            document.getElementById('panelTitle').textContent = titles[page] || '';
+            if (page === 'overview') updateTeacherDashboard();
+            if (page === 'groups') renderGroups();
+            if (page === 'create') { populateGroupSelect('actGroup'); onActivityTypeChange(); }
+            if (page === 'myActivities') { populateGroupSelect('filterGroup'); renderMyActivities(); }
+            if (page === 'results') renderResultsByDay();
+            if (page === 'allParticipants') renderAllParticipants();
+            if (['vocabulary', 'grammar', 'reading', 'listening', 'writing'].includes(page)) renderCategoryPage(page);
+            document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+        function populateGroupSelect(selId) { const sel = document.getElementById(selId); if (!sel) return; if (selId === 'actGroup') { sel.innerHTML = '<option value="">-- Selecciona grupo --</option>'; DB.groups.forEach(g => { sel.innerHTML += `<option value="${g.id}">${g.name}</option>`; }); } else { const cv = sel.value; sel.innerHTML = '<option value="all">Todos los grupos</option>'; DB.groups.forEach(g => { sel.innerHTML += `<option value="${g.id}" ${cv == g.id ? 'selected' : ''}>${g.name}</option>`; }); } }
+
+        // ==================== TEACHER OVERVIEW ====================
+        function updateTeacherDashboard() {
+            document.getElementById('page-overview').innerHTML = `
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${DB.groups.length}</div><div class="stat-label">Grupos</div></div>
+            <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value">${DB.activities.length}</div><div class="stat-label">Actividades</div></div>
+            <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-value">${DB.results.length}</div><div class="stat-label">Respuestas</div></div>
+            <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${DB.results.filter(r => r.completed).length}</div><div class="stat-label">Completadas</div></div>
+        </div>
+        <h3 style="margin-bottom:16px;color:var(--primary);">Actividades Recientes</h3>
+        <div class="activity-list">
+            ${DB.activities.length === 0 ? '<div class="empty-state"><div class="empty-icon">📝</div><h3>Sin actividades</h3><p>Crea tu primera actividad</p><button class="btn btn-primary" style="width:auto;" onclick="showTeacherPage(\'create\')">➕ Crear</button></div>'
+                    : [...DB.activities].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5).map(a => createActivityItemHTML(a)).join('')}
+        </div>`;
+        }
+        function createActivityItemHTML(a) {
+            return `<div class="activity-item"><div class="activity-icon">${getTypeIcon(a.type)}</div><div class="activity-info"><h3>${a.title}</h3><p>${a.questions.length} ejercicios • ${DB.results.filter(r => r.activityId == a.id).length} respuestas</p></div><div class="activity-meta"><span class="badge badge-${getTypeBadgeClass(a.type)}">${getCategoryName(a.type)}</span><span class="badge badge-group">${getGroupName(a.groupId)}</span></div><div class="activity-actions"><button class="action-btn action-btn-preview" title="Vista previa" onclick="previewActivity(${a.id})">👁️</button><button class="action-btn action-btn-edit" title="Editar" onclick="editActivity(${a.id})">✏️</button><button class="action-btn action-btn-delete" title="Eliminar" onclick="deleteActivity(${a.id})">🗑️</button></div></div>`;
+        }
+
+        // ==================== GROUPS ====================
+        function renderGroups() {
+            const el = document.getElementById('page-groups');
+            if (DB.groups.length === 0) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><h3>Sin grupos</h3><button class="btn btn-primary" style="width:auto;" onclick="openGroupModal()">➕ Crear</button></div>'; return; }
+            el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;"><p style="color:var(--text-light);">Administra tus grupos</p><button class="btn btn-primary btn-sm" style="width:auto;" onclick="openGroupModal()">➕ Nuevo Grupo</button></div>
+    <div class="group-grid">${DB.groups.map(g => {
+                const ac = DB.activities.filter(a => a.groupId == g.id).length;
+                const rc = DB.results.filter(r => { const a = DB.activities.find(x => x.id == r.activityId); return a && a.groupId == g.id; }).length;
+                return `<div class="group-card"><h3>${g.name}</h3><p>${g.description || 'Sin descripción'}</p>
+        <div class="group-stats"><div class="group-stat"><strong>${ac}</strong>Actividades</div><div class="group-stat"><strong>${rc}</strong>Respuestas</div></div>
+        <div class="group-card-actions"><button class="btn btn-outline btn-sm" onclick="openGroupModal(${g.id})">✏️ Editar</button><button class="btn btn-danger btn-sm" onclick="deleteGroup(${g.id})">🗑️ Eliminar</button></div></div>`;
+            }).join('')}</div>`;
+        }
+        async function openGroupModal(editId) {
+            const g = editId ? DB.groups.find(x => x.id == editId) : null;
+            document.getElementById('modalContent').innerHTML = `<h2>${g ? '✏️ Editar' : '➕ Nuevo'} Grupo</h2>
+        <div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="groupName" value="${g ? g.name : ''}" placeholder="Ej: Grupo A - Lunes"></div>
+        <div class="form-group"><label>Descripción</label><textarea class="form-textarea" id="groupDesc">${g ? (g.description || '') : ''}</textarea></div>
+        <div class="action-buttons"><button class="btn btn-primary" style="flex:1" onclick="saveGroup(${editId || '0'})">💾 Guardar</button><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button></div>`;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+        async function saveGroup(editId) {
+            const name = document.getElementById('groupName').value.trim(); const desc = document.getElementById('groupDesc').value.trim();
+            if (!name) { showToast('Ingresa un nombre', 'error'); return; }
+            if (editId) { const g = DB.groups.find(x => x.id == editId); if (g) { g.name = name; g.description = desc; await saveToFirestore('groups', g, g.id); } showToast('✅ Actualizado', 'success'); }
+            else { const id = Date.now().toString(); const ng = { id, name, description: desc, createdAt: new Date().toISOString() }; DB.groups.push(ng); await saveToFirestore('groups', ng, id); showToast('✅ Creado', 'success'); }
+            saveLocalCache(); closeModal(); renderGroups();
+        }
+        async function deleteGroup(id) {
+            if (!confirm('¿Eliminar grupo y todo lo asociado?')) return;
+            const aids = DB.activities.filter(a => a.groupId == id).map(a => a.id);
+            DB.activities = DB.activities.filter(a => a.groupId != id);
+            DB.results = DB.results.filter(r => !aids.includes(r.activityId));
+            DB.groups = DB.groups.filter(g => g.id != id);
+            saveLocalCache();
+            if (useFirebase) { await deleteFromFirestore('groups', id); aids.forEach(aid => deleteFromFirestore('activities', aid)); DB.results.filter(r => aids.includes(r.activityId)).forEach(r => deleteFromFirestore('results', r.id)); }
+            showToast('🗑️ Eliminado', 'info'); renderGroups();
+        }
+
+        // ==================== CREATE ACTIVITY - FIXED ====================
+        let questionBuilderCount = 0;
+
+        function onActivityTypeChange() {
+            const type = document.getElementById('actType')?.value;
+            const c = document.getElementById('activityTypeContent');
+            if (!c) return;
+            questionBuilderCount = 0;
+            const tpls = {
+                vocabulary: `<p style="color:var(--text-light);margin-bottom:16px;">Preguntas de vocabulario.</p><div id="questionsContainer"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('choice')">➕ Selección</button>
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('flashcard')">➕ Flashcard</button>
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('input')">➕ Escribir</button>
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('matching')">➕ Relacionar</button>
+            </div>`,
+                grammar: `<p style="color:var(--text-light);margin-bottom:16px;">Completar oraciones.</p><div id="questionsContainer"></div>
+            <button class="btn btn-outline btn-sm" onclick="addQuestion('fill')" style="margin-top:16px;">➕ Agregar</button>`,
+                reading: `<p style="color:var(--text-light);margin-bottom:16px;">Texto y preguntas.</p>
+            <div class="form-group"><label>Texto de lectura</label><textarea class="form-textarea" id="readingPassage" placeholder="Escribe o pega el texto aquí..." style="min-height:150px;"></textarea></div>
+            <h4 style="margin:20px 0 12px;color:var(--primary);">Preguntas de comprensión</h4><div id="questionsContainer"></div>
+            <button class="btn btn-outline btn-sm" onclick="addQuestion('choice')" style="margin-top:16px;">➕ Agregar Pregunta</button>`,
+                listening: `<p style="color:var(--text-light);margin-bottom:16px;">Texto para audio y preguntas.</p>
+            <div class="form-group"><label>Texto para audio (en inglés)</label><textarea class="form-textarea" id="listeningText" placeholder="Escribe el texto que se convertirá en audio..." style="min-height:100px;"></textarea></div>
+            <h4 style="margin:20px 0 12px;color:var(--primary);">Preguntas</h4><div id="questionsContainer"></div>
+            <button class="btn btn-outline btn-sm" onclick="addQuestion('choice')" style="margin-top:16px;">➕ Agregar</button>`,
+                writing: `<p style="color:var(--text-light);margin-bottom:16px;">Traducciones, oraciones, completar.</p><div id="questionsContainer"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('translate')">➕ Traducción</button>
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('sentence')">➕ Oración</button>
+                <button class="btn btn-outline btn-sm" onclick="addQuestion('fill')">➕ Completar</button>
+            </div>`
+            };
+            c.innerHTML = tpls[type] || '';
+        }
+
+        function addQuestion(qType) {
+            questionBuilderCount++;
+            const c = document.getElementById('questionsContainer');
+            if (!c) { onActivityTypeChange(); setTimeout(() => addQuestion(qType), 100); return; }
+            const n = questionBuilderCount;
+            const tpls = {
+                choice: `<div class="question-builder" data-type="choice"><div class="question-header"><span class="question-number">Pregunta ${n} - Selección Múltiple</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Pregunta</label><input type="text" class="form-input q-question" placeholder="Ej: ¿Qué significa...?"></div>
+            <div class="form-group"><label>Pista (opcional)</label><input type="text" class="form-input q-hint" placeholder="Ej: Es un animal"></div>
+            <div class="form-group"><label>Opciones (marca ✓ la correcta)</label><div class="options-grid-builder">
+                ${['A', 'B', 'C', 'D'].map((l, i) => `<div class="option-input-group"><div class="option-radio ${i === 0 ? 'selected' : ''}" onclick="selectCorrectOption(this)"></div><input type="text" class="option-input q-option" placeholder="Opción ${l}"></div>`).join('')}
+            </div></div></div>`,
+                flashcard: `<div class="question-builder" data-type="flashcard"><div class="question-header"><span class="question-number">Pregunta ${n} - Flashcard</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-row"><div class="form-group"><label>Palabra en inglés</label><input type="text" class="form-input q-word" placeholder="Beautiful"></div><div class="form-group"><label>Fonética</label><input type="text" class="form-input q-phonetic" placeholder="/ˈbjuːtɪfʊl/"></div></div>
+            <div class="form-group"><label>Significado en español</label><input type="text" class="form-input q-meaning" placeholder="Hermoso/a"></div>
+            <div class="form-group"><label>Ejemplo (en inglés)</label><input type="text" class="form-input q-example" placeholder="She has a beautiful smile."></div></div>`,
+                input: `<div class="question-builder" data-type="input"><div class="question-header"><span class="question-number">Pregunta ${n} - Escribir Respuesta</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Pregunta</label><input type="text" class="form-input q-question" placeholder="Ej: Escribe en inglés: Biblioteca"></div>
+            <div class="form-group"><label>Pista</label><input type="text" class="form-input q-hint" placeholder="Empieza con l"></div>
+            <div class="form-group"><label>Respuesta correcta</label><input type="text" class="form-input q-answer" placeholder="library"></div></div>`,
+                matching: `<div class="question-builder" data-type="matching"><div class="question-header"><span class="question-number">Pregunta ${n} - Relacionar</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Título</label><input type="text" class="form-input q-title" placeholder="Ej: Relaciona las palabras"></div>
+            <div id="pairs-${n}"><div class="form-row" style="margin-bottom:8px;"><div class="form-group"><input type="text" class="form-input match-left" placeholder="Palabra en inglés"></div><div class="form-group"><input type="text" class="form-input match-right" placeholder="Traducción"></div></div></div>
+            <button class="btn btn-outline btn-sm" onclick="addMatchPair(${n})">➕ Agregar par</button></div>`,
+                fill: `<div class="question-builder" data-type="fill"><div class="question-header"><span class="question-number">Pregunta ${n} - Completar</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Oración (usa ___ para el espacio)</label><input type="text" class="form-input q-sentence" placeholder="She ___ to school."></div>
+            <div class="form-group"><label>Pista</label><input type="text" class="form-input q-hint" placeholder="Present simple"></div>
+            <div class="form-group"><label>Opciones (marca ✓ la correcta)</label><div class="options-grid-builder">
+                ${['A', 'B', 'C', 'D'].map((l, i) => `<div class="option-input-group"><div class="option-radio ${i === 0 ? 'selected' : ''}" onclick="selectCorrectOption(this)"></div><input type="text" class="option-input q-option" placeholder="Opción ${l}"></div>`).join('')}
+            </div></div></div>`,
+                translate: `<div class="question-builder" data-type="translate"><div class="question-header"><span class="question-number">Pregunta ${n} - Traducción</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Frase en español</label><input type="text" class="form-input q-prompt" placeholder='Traduce al inglés: "Yo tengo un gato"'></div>
+            <div class="form-group"><label>Respuesta correcta en inglés</label><input type="text" class="form-input q-answer" placeholder="I have a cat"></div></div>`,
+                sentence: `<div class="question-builder" data-type="sentence"><div class="question-header"><span class="question-number">Pregunta ${n} - Construir Oración</span><button class="remove-question" onclick="this.closest('.question-builder').remove()">✕</button></div>
+            <div class="form-group"><label>Palabras (separadas por coma)</label><input type="text" class="form-input q-words" placeholder="I, usually, wake up, at, 7"></div>
+            <div class="form-group"><label>Oración correcta</label><input type="text" class="form-input q-sentence" placeholder="I usually wake up at 7"></div></div>`
+            };
+            c.insertAdjacentHTML('beforeend', tpls[qType] || '');
+            // Scroll to new question
+            c.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function addMatchPair(n) {
+            const container = document.getElementById(`pairs-${n}`);
+            if (!container) return;
+            container.insertAdjacentHTML('beforeend', `<div class="form-row" style="margin-bottom:8px;"><div class="form-group"><input type="text" class="form-input match-left" placeholder="Inglés"></div><div class="form-group"><input type="text" class="form-input match-right" placeholder="Español"></div></div>`);
+        }
+
+        function selectCorrectOption(el) {
+            el.closest('.options-grid-builder').querySelectorAll('.option-radio').forEach(r => r.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        async function saveActivity() {
+            const title = document.getElementById('actTitle')?.value?.trim();
+            const type = document.getElementById('actType')?.value;
+            const groupId = document.getElementById('actGroup')?.value;
+            if (!title) { showToast('Ingresa un título', 'error'); return; }
+            if (!groupId) { showToast('Selecciona un grupo', 'error'); return; }
+
+            const builders = document.querySelectorAll('.question-builder');
+            if (builders.length === 0) { showToast('Agrega al menos una pregunta', 'error'); return; }
+
+            const questions = [];
+            builders.forEach(builder => {
+                const qType = builder.dataset.type;
+                if (!qType) return;
+                const q = { type: qType };
+                if (qType === 'choice') {
+                    q.question = builder.querySelector('.q-question')?.value?.trim() || '';
+                    q.hint = builder.querySelector('.q-hint')?.value?.trim() || '';
+                    const opts = []; let ci = 0;
+                    builder.querySelectorAll('.option-input-group').forEach((g, i) => {
+                        opts.push(g.querySelector('.q-option')?.value?.trim() || '');
+                        if (g.querySelector('.option-radio').classList.contains('selected')) ci = i;
+                    });
+                    if (!q.question || opts.some(o => !o)) return;
+                    q.options = opts; q.correct = ci; questions.push(q);
+                } else if (qType === 'flashcard') {
+                    q.word = builder.querySelector('.q-word')?.value?.trim() || '';
+                    q.phonetic = builder.querySelector('.q-phonetic')?.value?.trim() || '';
+                    q.meaning = builder.querySelector('.q-meaning')?.value?.trim() || '';
+                    q.example = builder.querySelector('.q-example')?.value?.trim() || '';
+                    if (!q.word || !q.meaning) return;
+                    questions.push(q);
+                } else if (qType === 'input') {
+                    q.question = builder.querySelector('.q-question')?.value?.trim() || '';
+                    q.hint = builder.querySelector('.q-hint')?.value?.trim() || '';
+                    q.answer = builder.querySelector('.q-answer')?.value?.trim() || '';
+                    if (!q.question || !q.answer) return;
+                    questions.push(q);
+                } else if (qType === 'matching') {
+                    q.title = builder.querySelector('.q-title')?.value?.trim() || '';
+                    q.pairs = [];
+                    builder.querySelectorAll('.form-row').forEach(row => {
+                        const l = row.querySelector('.match-left')?.value?.trim() || '';
+                        const r = row.querySelector('.match-right')?.value?.trim() || '';
+                        if (l && r) q.pairs.push({ left: l, right: r });
+                    });
+                    if (q.pairs.length === 0) return;
+                    questions.push(q);
+                } else if (qType === 'fill') {
+                    q.sentence = builder.querySelector('.q-sentence')?.value?.trim() || '';
+                    q.hint = builder.querySelector('.q-hint')?.value?.trim() || '';
+                    const opts = []; let ci = 0;
+                    builder.querySelectorAll('.option-input-group').forEach((g, i) => {
+                        opts.push(g.querySelector('.q-option')?.value?.trim() || '');
+                        if (g.querySelector('.option-radio').classList.contains('selected')) ci = i;
+                    });
+                    if (!q.sentence || opts.some(o => !o)) return;
+                    q.options = opts; q.correct = ci; questions.push(q);
+                } else if (qType === 'translate') {
+                    q.prompt = builder.querySelector('.q-prompt')?.value?.trim() || '';
+                    q.answer = builder.querySelector('.q-answer')?.value?.trim() || '';
+                    if (!q.prompt || !q.answer) return;
+                    questions.push(q);
+                } else if (qType === 'sentence') {
+                    const ws = builder.querySelector('.q-words')?.value?.trim() || '';
+                    q.words = ws.split(',').map(w => w.trim()).filter(w => w);
+                    q.sentence = builder.querySelector('.q-sentence')?.value?.trim() || '';
+                    if (q.words.length === 0 || !q.sentence) return;
+                    questions.push(q);
+                }
+            });
+
+            if (questions.length === 0) { showToast('Completa al menos una pregunta correctamente', 'error'); return; }
+
+            const id = Date.now().toString();
+            const act = { id, title, type, groupId, createdAt: new Date().toISOString(), questions };
+            if (type === 'reading') {
+                const p = document.getElementById('readingPassage')?.value?.trim();
+                if (!p) { showToast('Agrega el texto de lectura', 'error'); return; }
+                act.passage = p;
+            }
+            if (type === 'listening') {
+                const t = document.getElementById('listeningText')?.value?.trim();
+                if (!t) { showToast('Agrega el texto del audio', 'error'); return; }
+                act.audioText = t;
+            }
+
+            DB.activities.push(act);
+            await saveToFirestore('activities', act, id);
+            showToast('✅ Actividad guardada correctamente', 'success');
+            clearForm();
+            showTeacherPage('myActivities');
+        }
+
+        function clearForm() {
+            document.getElementById('actTitle').value = '';
+            document.getElementById('actGroup').value = '';
+            onActivityTypeChange();
+        }
+
+        // ==================== EDIT/DELETE ====================
+        function editActivity(id) {
+            const a = DB.activities.find(x => x.id == id); if (!a) return;
+            document.getElementById('modalContent').innerHTML = `<h2>✏️ Editar Actividad</h2>
+        <div class="form-group"><label>Título</label><input type="text" class="form-input" id="editTitle" value="${a.title}"></div>
+        <div class="form-row"><div class="form-group"><label>Grupo</label><select class="form-select" id="editGroup">${DB.groups.map(g => `<option value="${g.id}" ${g.id == a.groupId ? 'selected' : ''}>${g.name}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Tipo</label><input type="text" class="form-input" value="${getCategoryName(a.type)}" disabled style="background:#F0E6F5;"></div></div>
+        <div class="form-group"><label>Preguntas: ${a.questions.length}</label>
+            <div style="max-height:250px;overflow-y:auto;">${a.questions.map((q, i) => `<div style="padding:8px;background:#FFF9FC;border-radius:6px;margin-bottom:6px;font-size:0.85rem;"><strong>P${i + 1}:</strong> ${q.question || q.word || q.prompt || q.sentence || 'Matching'} <span class="badge badge-level" style="margin-left:6px;">${q.type}</span></div>`).join('')}</div></div>
+        <div class="action-buttons"><button class="btn btn-primary" style="flex:1" onclick="saveEditActivity('${id}')">💾 Guardar</button><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button></div>`;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+        async function saveEditActivity(id) { const a = DB.activities.find(x => x.id == id); if (!a) return; a.title = document.getElementById('editTitle').value.trim() || a.title; a.groupId = document.getElementById('editGroup').value; await saveToFirestore('activities', a, id); saveLocalCache(); closeModal(); showToast('✅ Actualizada', 'success'); }
+        async function deleteActivity(id) { if (!confirm('¿Eliminar?')) return; DB.activities = DB.activities.filter(a => a.id != id); DB.results = DB.results.filter(r => r.activityId != id); saveLocalCache(); if (useFirebase) { await deleteFromFirestore('activities', id); DB.results.filter(r => r.activityId == id).forEach(r => deleteFromFirestore('results', r.id)); } showToast('🗑️ Eliminada', 'info'); }
+        function previewActivity(id) { const a = DB.activities.find(x => x.id == id); if (!a) return; window.currentStudent = { name: 'Vista Previa', groupId: a.groupId }; window.previewMode = true; showView('student'); startStudentExercise(a.type, a); }
+        function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+        document.getElementById('modalOverlay').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+
+        // ==================== MY ACTIVITIES ====================
+        function renderMyActivities() {
+            let acts = [...DB.activities].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const ft = document.getElementById('filterType')?.value || 'all';
+            const fg = document.getElementById('filterGroup')?.value || 'all';
+            if (ft !== 'all') acts = acts.filter(a => a.type === ft);
+            if (fg !== 'all') acts = acts.filter(a => a.groupId == fg);
+            document.getElementById('page-myActivities').innerHTML = acts.length === 0 ? '<div class="empty-state"><div class="empty-icon">🔍</div><h3>Sin resultados</h3></div>' : `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;">
+            <p style="color:var(--text-light);">${acts.length} actividades</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select class="form-select" style="width:auto;padding:8px 32px 8px 12px;font-size:0.85rem;" id="filterType" onchange="renderMyActivities()"><option value="all" ${ft === 'all' ? 'selected' : ''}>Todos</option><option value="vocabulary" ${ft === 'vocabulary' ? 'selected' : ''}>📝 Vocabulario</option><option value="grammar" ${ft === 'grammar' ? 'selected' : ''}>📖 Gramática</option><option value="reading" ${ft === 'reading' ? 'selected' : ''}>📕 Lectura</option><option value="listening" ${ft === 'listening' ? 'selected' : ''}>🎧 Escucha</option><option value="writing" ${ft === 'writing' ? 'selected' : ''}>✍️ Escritura</option></select>
+                <select class="form-select" style="width:auto;padding:8px 32px 8px 12px;font-size:0.85rem;" id="filterGroup" onchange="renderMyActivities()"><option value="all">Todos los grupos</option>${DB.groups.map(g => `<option value="${g.id}" ${fg == g.id ? 'selected' : ''}>${g.name}</option>`).join('')}</select>
+            </div>
+        </div>
+        <div class="activity-list">${acts.map(a => createActivityItemHTML(a)).join('')}`;
+        }
+        function renderCategoryPage(type) {
+            const acts = DB.activities.filter(a => a.type === type);
+            document.getElementById(`page-${type}`).innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;"><p style="color:var(--text-light);">${acts.length} de ${getCategoryName(type)}</p><button class="btn btn-primary btn-sm" style="width:auto;" onclick="document.getElementById('actType').value='${type}';showTeacherPage('create');onActivityTypeChange();">➕ Nueva</button></div><div class="activity-list">${acts.length === 0 ? '<div class="empty-state"><div class="empty-icon">' + getTypeIcon(type) + '</div><h3>Sin actividades</h3></div>' : acts.map(a => `<div class="activity-item"><div class="activity-icon">${getTypeIcon(a.type)}</div><div class="activity-info"><h3>${a.title}</h3><p>${a.questions.length} ejercicios</p></div><div class="activity-meta"><span class="badge badge-group">${getGroupName(a.groupId)}</span></div><div class="activity-actions"><button class="action-btn action-btn-preview" onclick="previewActivity(${a.id})">👁️</button><button class="action-btn action-btn-delete" onclick="deleteActivity(${a.id})">🗑️</button></div></div>`).join('')}</div>`;
+        }
+
+        // ==================== RESULTS BY DAY ====================
+        function renderResultsByDay() {
+            const results = [...DB.results].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (results.length === 0) { document.getElementById('page-results').innerHTML = '<div class="empty-state"><div class="empty-icon">📈</div><h3>Sin resultados aún</h3><p>Aparecerán cuando los estudiantes completen actividades</p></div>'; return; }
+            const days = {}; results.forEach(r => { const dk = getDateKey(r.date); if (!days[dk]) days[dk] = []; days[dk].push(r); });
+            const dayOrder = Object.keys(days).sort((a, b) => new Date(b) - new Date(a));
+
+            // Get all unique students from results
+            const allStudents = [...new Set(results.map(r => r.studentName))].sort();
+            let currentStudentIdx = allStudents.length > 0 ? 0 : -1;
+
+            let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;">
+        <p style="color:var(--text-light);">${results.length} respuestas en ${dayOrder.length} día${dayOrder.length > 1 ? 's' : ''}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" style="width:auto;" onclick="goToNextStudent()">➡️ Siguiente Alumno</button>
+            <button class="btn btn-success btn-sm" style="width:auto;" onclick="exportResultsExcel()">📥 Descargar Excel</button>
+        </div>
+    </div>
+    ${allStudents.length > 0 ? `<div style="margin-bottom:16px;padding:12px 16px;background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span style="font-weight:600;color:var(--primary);">👤 Alumno actual: <strong id="currentStudentLabel">${allStudents[0]}</strong></span>
+        <span style="font-size:0.85rem;color:var(--text-light);">Actividad ${allStudents.length > 0 ? '1' : '0'} de ${allStudents.length}</span>
+    </div>` : ''}`;
+
+            dayOrder.forEach(dk => {
+                const dayResults = days[dk];
+                const students = [...new Set(dayResults.map(r => r.studentName))];
+                const dateObj = new Date(dk + 'T12:00:00');
+                const dayName = dateObj.toLocaleDateString('es-ES', { weekday: 'long' });
+                html += `<div class="day-group"><div class="day-header"><h3>📅 ${dayName.charAt(0).toUpperCase() + dayName.slice(1)}, ${dateObj.getDate()} de ${dateObj.toLocaleDateString('es-ES', { month: 'long' })} ${dateObj.getFullYear()}</h3><div class="day-stats"><span>👤 ${students.length} estudiante${students.length > 1 ? 's' : ''}</span><span>📝 ${dayResults.length} respuesta${dayResults.length > 1 ? 's' : ''}</span></div></div>
+        <div class="results-table-container"><div style="overflow-x:auto;"><table class="results-table"><thead><tr><th>Hora</th><th>Estudiante</th><th>Grupo</th><th>Actividad</th><th>Tipo</th><th>Completado</th><th>Acciones</th></tr></thead><tbody>
+        ${dayResults.sort((a, b) => new Date(b.date) - new Date(a.date)).map(r => {
+                    const act = DB.activities.find(a => a.id == r.activityId);
+                    const grp = act ? DB.groups.find(g => g.id == act.groupId) : null;
+                    return `<tr><td>${formatTime(r.date)}</td><td><strong>${r.studentName}</strong></td><td>${grp ? grp.name.split(' - ')[0] : '-'}</td><td>${act ? act.title : '-'}</td><td><span class="badge badge-${getTypeBadgeClass(act?.type || 'vocabulary')}">${getCategoryName(act?.type || '')}</span></td><td><span class="score-badge ${r.completed ? 'score-high' : 'score-low'}">${r.completed ? '✅ Sí' : '⏳ En proceso'}</span></td><td><button class="btn btn-outline btn-sm" style="width:auto;" onclick="viewResponseDetailFullscreen('${r.id}','${r.studentName}')">👁️ Ver respuestas</button></td></tr>`;
+                }).join('')}</tbody></table></div></div></div>`;
+            });
+
+            document.getElementById('page-results').innerHTML = html;
+            // Store students list for navigation
+            window._allStudents = allStudents;
+            window._currentStudentIdx = 0;
+        }
+
+        // ==================== NEXT STUDENT NAVIGATION ====================
+        function goToNextStudent() {
+            if (!window._allStudents || window._allStudents.length === 0) {
+                showToast('No hay estudiantes para navegar', 'info');
+                return;
+            }
+            window._currentStudentIdx = (window._currentStudentIdx + 1) % window._allStudents.length;
+            const student = window._allStudents[window._currentStudentIdx];
+            const label = document.getElementById('currentStudentLabel');
+            if (label) label.textContent = student;
+
+            // Scroll to first result for this student
+            const rows = document.querySelectorAll('.results-table tbody tr');
+            for (const row of rows) {
+                if (row.querySelector('td:nth-child(2) strong')?.textContent === student) {
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    row.style.background = 'rgba(155,89,182,0.08)';
+                    setTimeout(() => { row.style.background = ''; }, 2000);
+                    break;
+                }
+            }
+            showToast(`Mostrando: ${student}`, 'info');
+        }
+
+        // ==================== ALL PARTICIPANTS ====================
+        function renderAllParticipants() {
+            const page = document.getElementById('page-allParticipants');
+            if (DB.results.length === 0) { page.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><h3>Sin participantes aún</h3><p>Los resultados aparecerán aquí</p></div>'; return; }
+            const students = [...new Set(DB.results.map(r => r.studentName))].sort();
+            const activities = DB.activities.sort((a, b) => a.title.localeCompare(b.title));
+
+            let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin-bottom:0;color:var(--primary);">👥 Todos los Participantes</h3>
+        <button class="btn btn-outline btn-sm" style="width:auto;" onclick="goToNextStudentAll()">➡️ Siguiente Alumno</button>
+    </div>
+    <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:16px;">Resumen de respuestas de todos los estudiantes.</p>
+    <div id="participantContent"><div class="results-table-container"><div style="overflow-x:auto;"><table class="results-table"><thead><tr><th>Estudiante</th><th>Grupo</th>`;
+
+            activities.forEach(a => { html += `<th style="text-align:center;">${a.title.substring(0, 15)}...</th>`; });
+            html += `<th style="text-align:center;">Completado</th></tr></thead><tbody>`;
+
+            students.forEach(s => {
+                const sr = DB.results.filter(r => r.studentName === s);
+                const grp = sr.length > 0 ? DB.groups.find(g => g.id == sr[sr.length - 1].groupId) : null;
+                html += `<tr><td><strong style="cursor:pointer;" onclick="viewStudentDetailFullscreen('${s}')">${s}</strong></td><td>${grp ? grp.name.split(' - ')[0] : '-'}</td>`;
+                activities.forEach(a => {
+                    const res = sr.filter(r => r.activityId == a.id).sort((x, y) => new Date(y.date) - new Date(x.date))[0];
+                    if (res) {
+                        const sc = res.completed ? 'score-high' : 'score-low';
+                        html += `<td style="text-align:center;"><span class="score-badge ${sc}" style="cursor:pointer;" onclick="viewResponseDetailFullscreen('${res.id}','${s}')">${res.completed ? '✅' : '⏳'}</span><br><small style="color:var(--text-muted)">${formatDateShort(res.date)}</small></td>`;
+                    } else { html += `<td style="text-align:center;color:var(--text-muted);">—</td>`; }
+                });
+                html += `<td style="text-align:center;"><span class="score-badge ${sr.some(r => r.completed) ? 'score-high' : 'score-low'}">${sr.some(r => r.completed) ? '✅' : '⏳'}</span></td></tr>`;
+            });
+
+            html += `</tbody></table></div></div></div>`;
+            const uniqueStudents = students.length; const totalResults = DB.results.length; const completed = DB.results.filter(r => r.completed).length;
+            html += `<div style="margin-top:24px;"><h3 style="margin-bottom:16px;color:var(--primary);">📊 Resumen General</h3><div class="stats-grid"><div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${uniqueStudents}</div><div class="stat-label">Estudiantes</div></div><div class="stat-card"><div class="stat-icon">📝</div><div class="stat-value">${totalResults}</div><div class="stat-label">Intentos</div></div><div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">${completed}</div><div class="stat-label">Completados</div></div><div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value">${totalResults > 0 ? Math.round(completed / totalResults * 100) : 0}%</div><div class="stat-label">Finalización</div></div></div></div>`;
+            page.innerHTML = html;
+            window._allStudentsAll = students;
+            window._currentStudentIdxAll = 0;
+        }
+
+        function goToNextStudentAll() {
+            if (!window._allStudentsAll || window._allStudentsAll.length === 0) return;
+            window._currentStudentIdxAll = (window._currentStudentIdxAll + 1) % window._allStudentsAll.length;
+            const student = window._allStudentsAll[window._currentStudentIdxAll];
+            viewStudentDetailFullscreen(student);
+        }
+
+        function viewStudentDetailFullscreen(studentName) {
+            const sr = DB.results.filter(r => r.studentName === studentName).sort((a, b) => new Date(b.date) - new Date(a.date));
+            let html = `<h3 style="color:var(--primary);margin-bottom:4px;">📋 Respuestas de: <strong>${studentName}</strong></h3>
+    <p style="color:var(--text-light);margin-bottom:16px;">${sr.length} actividad${sr.length > 1 ? 'es' : ''} completada${sr.length > 1 ? 's' : ''}</p>`;
+
+            sr.forEach(r => {
+                const act = DB.activities.find(a => a.id == r.activityId);
+                const grp = act ? DB.groups.find(g => g.id == act.groupId) : null;
+                html += `<div style="margin-bottom:16px;padding:16px;background:#FFF9FC;border-radius:var(--radius-sm);border-left:4px solid ${r.completed ? 'var(--success)' : 'var(--warning)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                <div><strong>${act ? act.title : '-'}</strong><span class="badge badge-${getTypeBadgeClass(act?.type || 'vocabulary')}" style="margin-left:8px;">${getCategoryName(act?.type || '')}</span><span class="badge badge-group" style="margin-left:4px;">${grp ? grp.name : '-'}</span></div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:0.82rem;color:var(--text-muted);">${new Date(r.date).toLocaleString('es-ES')}</span>
+                    <span class="score-badge ${r.completed ? 'score-high' : 'score-mid'}">${r.completed ? '✅ Completado' : '⏳ En proceso'}</span>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                ${(r.responses || []).map((resp, i) => {
+                    return `<span class="badge ${resp.correct ? 'score-high' : 'score-low'}" style="cursor:pointer;" onclick="viewSingleResponse('${r.id}',${i})" title="${getQuestionDisplayText(resp)}">P${i + 1} ${resp.correct ? '✅' : '❌'}</span>`;
+                }).join('')}
+            </div>
+        </div>`;
+            });
+
+            html += `<div class="action-buttons" style="margin-top:16px;"><button class="btn btn-secondary" onclick="closeFullscreen()">Cerrar</button></div>`;
+            openFullscreen(`📋 Respuestas de ${studentName}`, html);
+        }
+
+        // ==================== FULLSCREEN RESPONSE DETAIL ====================
+        function viewResponseDetailFullscreen(resultId, studentName) {
+            const result = DB.results.find(r => r.id == resultId);
+            if (!result) return;
+            const act = DB.activities.find(a => a.id == result.activityId);
+            const grp = act ? DB.groups.find(g => g.id == act.groupId) : null;
+            const responses = result.responses || [];
+
+            let html = `<div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <span class="badge badge-group">${grp ? grp.name : '-'}</span>
+        <span class="badge badge-${getTypeBadgeClass(act?.type || 'vocabulary')}">${act ? act.title : '-'}</span>
+        <span style="font-size:0.85rem;color:var(--text-light);">${new Date(result.date).toLocaleString('es-ES')}</span>
+        <span class="score-badge ${result.completed ? 'score-high' : 'score-mid'}">${result.completed ? '✅ Completado' : '⏳ En proceso'}</span>
+    </div>`;
+
+            responses.forEach((resp, i) => {
+                html += `<div class="response-question">
+            <div class="rq-header">
+                <span class="rq-number">P${i + 1} • ${resp.qType || resp.type}</span>
+                <span class="rq-status" style="color:${resp.correct ? 'var(--success)' : 'var(--danger)'}">${resp.correct ? '✅ Correcto' : '❌ Incorrecto'}</span>
+            </div>
+            <div class="rq-question">${getQuestionDisplayText(resp)}</div>
+            <div class="rq-answer ${resp.correct ? 'correct' : 'incorrect'}">
+                <span class="rq-label">Respuesta del estudiante:</span><strong>${getUserAnswerDisplay(resp)}</strong>
+            </div>
+            ${!resp.correct ? `<div class="rq-correct">✨ Respuesta correcta: <strong>${getCorrectAnswerDisplay(resp, act)}</strong></div>` : ''}
+        </div>`;
+            });
+
+            html += `<div class="action-buttons" style="margin-top:16px;"><button class="btn btn-secondary" onclick="closeFullscreen()">Cerrar</button></div>`;
+            openFullscreen(`📋 Respuestas de ${studentName}`, html);
+        }
+
+        function viewSingleResponse(resultId, responseIndex) {
+            const result = DB.results.find(r => r.id == resultId);
+            if (!result || !result.responses || !result.responses[responseIndex]) return;
+            const resp = result.responses[responseIndex];
+            const act = DB.activities.find(a => a.id == result.activityId);
+            let html = `<div class="response-question">
+        <div class="rq-header"><span class="rq-number">${resp.type || resp.qType}</span>
+        <span class="rq-status" style="color:${resp.correct ? 'var(--success)' : 'var(--danger)'}">${resp.correct ? '✅ Correcto' : '❌ Incorrecto'}</span></div>
+        <div class="rq-question">${getQuestionDisplayText(resp)}</div>
+        <div class="rq-answer ${resp.correct ? 'correct' : 'incorrect'}"><span class="rq-label">Tu respuesta:</span><strong>${getUserAnswerDisplay(resp)}</strong></div>
+        ${!resp.correct ? `<div class="rq-correct">✨ Respuesta correcta: <strong>${getCorrectAnswerDisplay(resp, act)}</strong></div>` : ''}
+    </div>
+    <div class="action-buttons"><button class="btn btn-secondary" onclick="closeFullscreen()">Cerrar</button></div>`;
+            openFullscreen(`Pregunta ${responseIndex + 1}`, html);
+        }
+
+        function getQuestionDisplayText(resp) {
+            if (resp.question) return resp.question;
+            if (resp.sentence) return 'Completar: ' + resp.sentence;
+            if (resp.prompt) return resp.prompt;
+            if (resp.word) return 'Flashcard: ' + resp.word;
+            if (resp.pairs) return 'Relacionar: ' + (resp.title || 'Pares');
+            return resp.type || '-';
+        }
+        function getUserAnswerDisplay(resp) {
+            if (resp.userAnswer !== undefined && resp.userAnswer !== '') return resp.userAnswer;
+            if (resp.userSentence) return resp.userSentence;
+            if (resp.userMatches && resp.userMatches.length > 0) return resp.userMatches.map(m => `${m.left} → ${m.right}`).join(', ');
+            return '(sin respuesta)';
+        }
+        function getCorrectAnswerDisplay(resp, act) {
+            if (resp.correctAnswer) return resp.correctAnswer;
+            if (resp.correctSentence) return resp.correctSentence;
+            if (resp.question && act) {
+                const origQ = act.questions.find(q => q.type == resp.type && (q.question == resp.question || q.sentence == resp.sentence || q.word == resp.word));
+                if (origQ) { if (origQ.options) return origQ.options[origQ.correct]; }
+            }
+            return '-';
+        }
+
+        // ==================== EXPORT EXCEL ====================
+        function exportResultsExcel() {
+            const results = [...DB.results].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (results.length === 0) { showToast('Sin resultados', 'error'); return; }
+            const wb = XLSX.utils.book_new();
+
+            const summary = results.map(r => {
+                const act = DB.activities.find(a => a.id == r.activityId);
+                const grp = act ? DB.groups.find(g => g.id == act.groupId) : null;
+                return { 'Fecha': new Date(r.date).toLocaleString('es-ES'), 'Estudiante': r.studentName, 'Grupo': grp ? grp.name : '-', 'Actividad': act ? act.title : '-', 'Tipo': getCategoryName(act?.type || ''), 'Completado': r.completed ? '✅ Sí' : '⏳ No' };
+            });
+            const ws1 = XLSX.utils.json_to_sheet(summary); ws1['!cols'] = [{ wch: 18 }, { wch: 25 }, { wch: 25 }, { wch: 30 }, { wch: 15 }, { wch: 12 }];
+            XLSX.utils.book_append_sheet(wb, ws1, 'Resumen');
+
+            const detailRows = [];
+            results.forEach(r => {
+                const act = DB.activities.find(a => a.id == r.activityId);
+                const grp = act ? DB.groups.find(g => g.id == act.groupId) : null;
+                (r.responses || []).forEach((resp, i) => {
+                    detailRows.push({
+                        'Fecha': new Date(r.date).toLocaleString('es-ES'), 'Estudiante': r.studentName, 'Grupo': grp ? grp.name : '-',
+                        'Actividad': act ? act.title : '-', 'Pregunta #': i + 1, 'Tipo': resp.type || resp.qType || '',
+                        'Pregunta': getQuestionDisplayText(resp), 'Respuesta del estudiante': getUserAnswerDisplay(resp),
+                        'Respuesta correcta': getCorrectAnswerDisplay(resp, act),
+                        'Estado': resp.correct ? '✅ CORRECTO' : '❌ INCORRECTO',
+                        'Observaciones': resp.correct ? '¡Muy bien!' : 'Revisar esta respuesta'
+                    });
+                });
+            });
+            if (detailRows.length > 0) {
+                const ws2 = XLSX.utils.json_to_sheet(detailRows); ws2['!cols'] = [{ wch: 18 }, { wch: 25 }, { wch: 25 }, { wch: 30 }, { wch: 10 }, { wch: 15 }, { wch: 50 }, { wch: 40 }, { wch: 30 }, { wch: 15 }, { wch: 25 }];
+                XLSX.utils.book_append_sheet(wb, ws2, 'Respuestas Detalladas');
+            }
+
+            const studentSummary = {};
+            results.forEach(r => { if (!studentSummary[r.studentName]) studentSummary[r.studentName] = { name: r.studentName, completed: 0, total: 0 }; studentSummary[r.studentName].total++; if (r.completed) studentSummary[r.studentName].completed++; });
+            const studentRows = Object.values(studentSummary).map(s => ({ ...s, 'Porcentaje': s.total > 0 ? Math.round(s.completed / s.total * 100) + '%' : '0%' }));
+            if (studentRows.length > 0) { const ws3 = XLSX.utils.json_to_sheet(studentRows); ws3['!cols'] = [{ wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 12 }]; XLSX.utils.book_append_sheet(wb, ws3, 'Resumen por Estudiante'); }
+
+            XLSX.writeFile(wb, `MissPaloma_Resultados_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('📥 Excel descargado', 'success');
+        }
+
+        // ==================== STUDENT VIEW ====================
+        function showStudentPage(page) {
+            document.querySelectorAll('.student-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.student-nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`spage-${page}`).classList.add('active');
+            const map = { home: 0, vocabulary: 1, grammar: 2, reading: 3, listening: 4, writing: 5, myResults: 6 };
+            const tabs = document.querySelectorAll('.student-nav-tab');
+            if (map[page] !== undefined && tabs[map[page]]) tabs[map[page]].classList.add('active');
+            if (page === 'home') updateStudentHome();
+            if (page === 'myResults') renderStudentResults();
+            if (['vocabulary', 'grammar', 'reading', 'listening', 'writing'].includes(page)) renderStudentCategory(page);
+        }
+        function updateStudentHome() {
+            const gid = window.currentStudent.groupId;
+            const acts = DB.activities.filter(a => a.groupId == gid);
+            document.getElementById('spage-home').innerHTML = `<div class="welcome-banner"><h2>¡Hola, ${window.currentStudent.name}!</h2><p>Elige una categoría para practicar inglés con Miss Paloma</p></div><h3 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--primary);">📂 Categorías</h3><div class="category-grid"><div class="category-card vocab" onclick="showStudentPage('vocabulary')"><div class="category-icon">📝</div><h3>Vocabulario</h3><p>${acts.filter(a => a.type === 'vocabulary').length} actividades</p></div><div class="category-card grammar" onclick="showStudentPage('grammar')"><div class="category-icon">📖</div><h3>Gramática</h3><p>${acts.filter(a => a.type === 'grammar').length} actividades</p></div><div class="category-card reading" onclick="showStudentPage('reading')"><div class="category-icon">📕</div><h3>Lectura</h3><p>${acts.filter(a => a.type === 'reading').length} actividades</p></div><div class="category-card listening" onclick="showStudentPage('listening')"><div class="category-icon">🎧</div><h3>Escucha</h3><p>${acts.filter(a => a.type === 'listening').length} actividades</p></div><div class="category-card writing" onclick="showStudentPage('writing')"><div class="category-icon">✍️</div><h3>Escritura</h3><p>${acts.filter(a => a.type === 'writing').length} actividades</p></div></div>`;
+        }
+        function renderStudentCategory(type) {
+            const gid = window.currentStudent.groupId;
+            const acts = DB.activities.filter(a => a.type === type && a.groupId == gid);
+            const el = document.getElementById(`spage-${type}`);
+            if (acts.length === 0) { el.innerHTML = `<div class="welcome-banner"><h2>${getCategoryName(type)}</h2><p>No hay actividades para tu grupo</p></div><div class="empty-state"><div class="empty-icon">📭</div><h3>Sin actividades</h3><button class="btn btn-primary" style="width:auto;" onclick="showStudentPage('home')">← Inicio</button></div>`; return; }
+            el.innerHTML = `<div class="exercise-header"><button class="back-btn" onclick="showStudentPage('home')">← Volver</button><h3 style="color:var(--primary);">${getCategoryName(type)}</h3></div><div class="activity-list">${acts.map(a => `<div class="activity-item" onclick="startStudentExercise('${a.type}',DB.activities.find(x=>x.id==${a.id}))"><div class="activity-icon">${getTypeIcon(a.type)}</div><div class="activity-info"><h3>${a.title}</h3><p>${a.questions.length} ejercicios</p></div><button class="btn btn-primary btn-sm">Comenzar →</button></div>`).join('')}</div>`;
+        }
+        function renderStudentResults() {
+            const myResults = DB.results.filter(r => r.studentName === window.currentStudent.name && r.groupId == window.currentStudent.groupId).sort((a, b) => new Date(b.date) - new Date(a.date));
+            const el = document.getElementById('spage-myResults');
+            if (myResults.length === 0) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📈</div><h3>Sin resultados</h3><p>Completa actividades para ver tus resultados aquí</p><button class="btn btn-primary" style="width:auto;" onclick="showStudentPage(\'home\')">← Ir a ejercicios</button></div>'; return; }
+            el.innerHTML = `<div class="exercise-header"><button class="back-btn" onclick="showStudentPage('home')">← Volver</button><h3 style="color:var(--primary);">Mis Resultados</h3></div><div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;"><div class="stat-card" style="flex:1;"><div class="stat-value">${myResults.length}</div><div class="stat-label">Actividades</div></div><div class="stat-card" style="flex:1;"><div class="stat-value">${myResults.filter(r => r.completed).length}</div><div class="stat-label">Completadas</div></div><div class="stat-card" style="flex:1;"><div class="stat-value">${myResults.reduce((s, r) => s + (r.responses?.length || 0), 0)}</div><div class="stat-label">Preguntas</div></div></div>
+    <div class="results-table-container"><div style="overflow-x:auto;"><table class="results-table"><thead><tr><th>Fecha</th><th>Actividad</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>${myResults.map(r => {
+                const act = DB.activities.find(a => a.id == r.activityId);
+                return `<tr><td>${new Date(r.date).toLocaleDateString('es-ES')}</td><td>${act ? act.title : '-'}</td><td><span class="score-badge ${r.completed ? 'score-high' : 'score-mid'}">${r.completed ? '✅ Completado' : '⏳ En proceso'}</span></td><td><button class="btn btn-outline btn-sm" style="width:auto;" onclick="viewResponseDetailFullscreen('${r.id}','${window.currentStudent.name}')">👁️ Ver respuestas</button></td></tr>`;
+            }).join('')}</tbody></table></div></div>`;
+        }
+
+        // ==================== EXERCISE ENGINE ====================
+        let exerciseState = {};
+        function startStudentExercise(type, activity) {
+            exerciseState = { activity, currentQuestion: 0, answered: false, type, responses: [] };
+            const container = document.getElementById(`spage-${type}`);
+            const backBtn = window.previewMode ? `<button class="back-btn" onclick="exitPreview()">← Panel Docente</button>` : `<button class="back-btn" onclick="showStudentPage('home')">← Volver</button>`;
+            container.innerHTML = `<div class="exercise-header">${backBtn}<div class="exercise-progress"><div class="progress-bar"><div class="progress-fill" id="exProgressFill" style="width:0%"></div></div><div class="progress-text" id="exProgressText">0 / ${activity.questions.length}</div></div></div><h3 style="margin-bottom:20px;color:var(--text-light);font-weight:500;">${activity.title}</h3><div id="exContent"></div>`;
+            renderExerciseQuestion();
+        }
+        function renderExerciseQuestion() {
+            const { activity, currentQuestion: idx } = exerciseState;
+            if (idx >= activity.questions.length) { showExerciseResults(); return; }
+            const q = activity.questions[idx];
+            const fill = document.getElementById('exProgressFill'); const text = document.getElementById('exProgressText');
+            if (fill) fill.style.width = `${(idx / activity.questions.length) * 100}%`;
+            if (text) text.textContent = `${idx} / ${activity.questions.length}`;
+            exerciseState.answered = false;
+            const content = document.getElementById('exContent');
+            if (q.type === 'choice') renderExChoice(content, q);
+            else if (q.type === 'flashcard') renderExFlashcard(content, q);
+            else if (q.type === 'input') renderExInput(content, q);
+            else if (q.type === 'matching') renderExMatching(content, q);
+            else if (q.type === 'fill') renderExFill(content, q);
+            else if (q.type === 'translate') renderExTranslate(content, q);
+            else if (q.type === 'sentence') renderExSentence(content, q);
+        }
+        function recordResponse(q, extra = {}) {
+            exerciseState.responses.push({ type: q.type, question: q.question || q.prompt || q.sentence || q.word || '', qType: q.type, sentence: q.sentence || '', prompt: q.prompt || '', word: q.word || '', pairs: q.pairs || null, correct: extra.isCorrect, userAnswer: extra.userAnswer || '', userSentence: extra.userSentence || '', userMatches: extra.userMatches || [], correctAnswer: extra.correctAnswer || '' });
+        }
+        function renderExChoice(content, q) {
+            const letters = ['A', 'B', 'C', 'D'];
+            content.innerHTML = `<div class="question-card"><div class="question-type">Selección Múltiple</div><p class="question-text">${q.question}</p>${q.hint ? `<p class="question-hint">💡 ${q.hint}</p>` : ''}<div class="options-grid">${q.options.map((opt, i) => `<button class="option-btn" onclick="handleExChoice(this,${i},${q.correct})"><span class="option-letter">${letters[i]}</span><span>${opt}</span></button>`).join('')}</div><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" disabled>Siguiente →</button></div></div>`;
+        }
+        function handleExChoice(btn, selected, correct) {
+            if (exerciseState.answered) return; exerciseState.answered = true;
+            const allBtns = btn.parentElement.querySelectorAll('.option-btn'); allBtns.forEach(b => b.style.pointerEvents = 'none');
+            const q = exerciseState.activity.questions[exerciseState.currentQuestion];
+            const fb = document.getElementById('exFeedback');
+            if (selected === correct) { btn.classList.add('correct'); fb.className = 'feedback show correct'; fb.querySelector('.feedback-title').innerHTML = '✅ ¡Correcto!'; fb.querySelector('.feedback-text').textContent = '¡Muy bien!'; }
+            else { btn.classList.add('incorrect'); allBtns[correct].classList.add('correct'); fb.className = 'feedback show incorrect'; fb.querySelector('.feedback-title').innerHTML = '❌ Revisa esta'; fb.querySelector('.feedback-text').textContent = `Respuesta correcta: "${allBtns[correct].querySelector('span:last-child').textContent}"`; }
+            recordResponse(q, { isCorrect: selected === correct, userAnswer: q.options[selected], correctAnswer: q.options[correct] });
+            document.getElementById('exNextBtn').disabled = false;
+        }
+        function renderExFlashcard(content, q) {
+            content.innerHTML = `<div class="question-card"><div class="question-type">Flashcard</div><p class="question-hint">Haz clic para ver la traducción</p><div class="flashcard-container"><div class="flashcard" onclick="this.classList.toggle('flipped')"><div class="flashcard-front"><div class="flashcard-word">${q.word}</div><div class="flashcard-phonetic">${q.phonetic || ''}</div><p style="margin-top:16px;color:var(--text-muted);font-size:0.85rem;">👆 Toca para voltear</p></div><div class="flashcard-back"><div class="flashcard-meaning">${q.meaning}</div><div class="flashcard-example">"${q.example || ''}"</div></div></div></div><div class="action-buttons"><button class="btn btn-primary" onclick="nextExerciseQuestion()">Siguiente →</button></div></div>`;
+            recordResponse(q, { isCorrect: true, userAnswer: `${q.word} = ${q.meaning}`, correctAnswer: q.meaning });
+        }
+        function renderExInput(content, q) {
+            content.innerHTML = `<div class="question-card"><div class="question-type">Escribir Respuesta</div><p class="question-text">${q.question}</p>${q.hint ? `<p class="question-hint">💡 ${q.hint}</p>` : ''}<input type="text" class="input-field" id="exInput" placeholder="Escribe tu respuesta..." autocomplete="off"><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exCheckBtn" onclick="checkExInput('${(q.answer || '').replace(/'/g, "\\'")}')">Verificar</button><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" disabled style="display:none">Siguiente →</button></div></div>`;
+            document.getElementById('exInput').addEventListener('keypress', e => { if (e.key === 'Enter') checkExInput(q.answer); });
+        }
+        function checkExInput(answer) {
+            if (exerciseState.answered) return;
+            const input = document.getElementById('exInput'); const userAnswer = input.value.trim().toLowerCase(); const correct = answer.toLowerCase();
+            const fb = document.getElementById('exFeedback'); exerciseState.answered = true;
+            const isCorrect = userAnswer === correct || (correct.includes(userAnswer) && userAnswer.length > 2);
+            if (isCorrect) { input.classList.add('correct'); fb.className = 'feedback show correct'; fb.querySelector('.feedback-title').innerHTML = '✅ ¡Correcto!'; fb.querySelector('.feedback-text').textContent = '¡Excelente!'; }
+            else { input.classList.add('incorrect'); fb.className = 'feedback show incorrect'; fb.querySelector('.feedback-title').innerHTML = '❌ Revisa esta'; fb.querySelector('.feedback-text').textContent = `Respuesta correcta: "${answer}"`; }
+            recordResponse(exerciseState.activity.questions[exerciseState.currentQuestion], { isCorrect, userAnswer: input.value.trim(), correctAnswer: answer });
+            document.getElementById('exCheckBtn').style.display = 'none'; document.getElementById('exNextBtn').style.display = 'inline-block'; document.getElementById('exNextBtn').disabled = false;
+        }
+        function renderExMatching(content, q) {
+            const sl = shuffleArray(q.pairs.map(p => p.left)); const sr = shuffleArray(q.pairs.map(p => p.right));
+            content.innerHTML = `<div class="question-card"><div class="question-type">Relacionar</div><p class="question-text">${q.title || 'Relaciona'}</p><p class="question-hint">Selecciona uno de la izquierda y su pareja</p><div class="matching-container"><div>${sl.map(item => `<div class="matching-item" data-side="left" data-value="${item}" onclick="handleExMatchClick(this,'left')">${item}</div>`).join('')}</div><div>${sr.map(item => `<div class="matching-item" data-side="right" data-value="${item}" onclick="handleExMatchClick(this,'right')">${item}</div>`).join('')}</div></div><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" style="display:none">Siguiente →</button></div></div>`;
+            window._exMatchPairs = q.pairs; window._exMatchCount = 0; window._exSelectedItem = null; window._exUserMatches = [];
+        }
+        function handleExMatchClick(el, side) {
+            if (el.classList.contains('matched')) return;
+            if (!window._exSelectedItem) { window._exSelectedItem = el; el.classList.add('selected'); return; }
+            const prev = window._exSelectedItem;
+            if (prev.dataset.side === side) { prev.classList.remove('selected'); el.classList.add('selected'); window._exSelectedItem = el; return; }
+            let matched = false;
+            for (const pair of window._exMatchPairs) { if ((pair.left === prev.dataset.value && pair.right === el.dataset.value) || (pair.left === el.dataset.value && pair.right === prev.dataset.value)) { matched = true; break; } }
+            prev.classList.remove('selected');
+            if (matched) {
+                prev.classList.add('matched'); el.classList.add('matched'); window._exMatchCount++;
+                window._exUserMatches.push({ left: prev.dataset.value, right: el.dataset.value });
+                if (window._exMatchCount >= window._exMatchPairs.length) {
+                    const fb = document.getElementById('exFeedback'); fb.className = 'feedback show correct'; fb.querySelector('.feedback-title').innerHTML = '✅ ¡Todas las parejas!';
+                    recordResponse(exerciseState.activity.questions[exerciseState.currentQuestion], { isCorrect: true, userMatches: window._exUserMatches, correctAnswer: window._exMatchPairs.map(p => `${p.left}→${p.right}`).join(', ') });
+                    document.getElementById('exNextBtn').style.display = 'inline-block';
+                }
+            } else { prev.classList.add('wrong'); el.classList.add('wrong'); setTimeout(() => { prev.classList.remove('wrong'); el.classList.remove('wrong'); }, 500); }
+            window._exSelectedItem = null;
+        }
+        function renderExFill(content, q) {
+            const letters = ['A', 'B', 'C', 'D'];
+            content.innerHTML = `<div class="question-card"><div class="question-type">Completar</div><p class="question-text" style="font-size:1.2rem;">${q.sentence.replace('___', '<span style="color:var(--primary);border-bottom:3px solid var(--primary-light);padding:0 8px">___</span>')}</p>${q.hint ? `<p class="question-hint">💡 ${q.hint}</p>` : ''}<div class="options-grid">${q.options.map((opt, i) => `<button class="option-btn" onclick="handleExChoice(this,${i},${q.correct})"><span class="option-letter">${letters[i]}</span><span>${opt}</span></button>`).join('')}</div><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" disabled>Siguiente →</button></div></div>`;
+        }
+        function renderExTranslate(content, q) {
+            content.innerHTML = `<div class="question-card"><div class="question-type">Traducción</div><p class="question-text">${q.prompt}</p><textarea class="textarea-field" id="exInput" placeholder="Escribe tu traducción..."></textarea><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exCheckBtn" onclick="checkExTranslation('${(q.answer || '').replace(/'/g, "\\'")}')">Verificar</button><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" disabled style="display:none">Siguiente →</button></div></div>`;
+        }
+        function checkExTranslation(answer) {
+            if (exerciseState.answered) return;
+            const input = document.getElementById('exInput'); const user = input.value.trim().toLowerCase().replace(/[.,!?]/g, ''); const correct = answer.toLowerCase().replace(/[.,!?]/g, '');
+            const fb = document.getElementById('exFeedback'); exerciseState.answered = true;
+            const w1 = user.split(/\s+/); const w2 = correct.split(/\s+/); let m = 0; w1.forEach(w => { if (w2.includes(w)) m++; });
+            const isCorrect = (m / Math.max(w1.length, w2.length)) >= 0.7;
+            if (isCorrect) { input.style.borderColor = 'var(--success)'; input.style.background = 'rgba(46,204,113,0.04)'; fb.className = 'feedback show correct'; fb.querySelector('.feedback-title').innerHTML = '✅ ¡Excelente!'; fb.querySelector('.feedback-text').textContent = '¡Muy bien!'; }
+            else { input.style.borderColor = 'var(--danger)'; input.style.background = 'rgba(231,76,60,0.04)'; fb.className = 'feedback show incorrect'; fb.querySelector('.feedback-title').innerHTML = '❌ Revisa esta'; fb.querySelector('.feedback-text').textContent = `Respuesta: "${answer}"`; }
+            recordResponse(exerciseState.activity.questions[exerciseState.currentQuestion], { isCorrect, userAnswer: input.value.trim(), correctAnswer: answer });
+            document.getElementById('exCheckBtn').style.display = 'none'; document.getElementById('exNextBtn').style.display = 'inline-block'; document.getElementById('exNextBtn').disabled = false;
+        }
+        function renderExSentence(content, q) {
+            const sw = shuffleArray(q.words);
+            content.innerHTML = `<div class="question-card"><div class="question-type">Construir Oración</div><p class="question-text">Ordena las palabras</p><div class="sentence-area" id="exSentenceArea"></div><div class="word-bank" id="exWordBank">${sw.map(w => `<div class="word-chip" onclick="addWordToExSentence(this,'${w.replace(/'/g, "\\'")}')">${w}</div>`).join('')}</div><div class="feedback" id="exFeedback"><div class="feedback-title"></div><div class="feedback-text"></div></div><div class="action-buttons"><button class="btn btn-primary" id="exCheckBtn" onclick="checkExSentence('${(q.sentence || '').replace(/'/g, "\\'")}')">Verificar</button><button class="btn btn-secondary" onclick="clearExSentence()">Limpiar</button><button class="btn btn-primary" id="exNextBtn" onclick="nextExerciseQuestion()" disabled style="display:none">Siguiente →</button></div></div>`;
+            window._exSentenceWords = [];
+        }
+        function addWordToExSentence(chip, word) {
+            if (chip.classList.contains('placed')) { chip.classList.remove('placed'); const i = window._exSentenceWords.indexOf(word); if (i > -1) window._exSentenceWords.splice(i, 1); }
+            else { chip.classList.add('placed'); window._exSentenceWords.push(word); }
+            document.getElementById('exSentenceArea').innerHTML = window._exSentenceWords.map(w => `<div class="word-chip placed">${w}</div>`).join('');
+        }
+        function clearExSentence() { window._exSentenceWords = []; document.getElementById('exSentenceArea').innerHTML = ''; document.querySelectorAll('#exWordBank .word-chip').forEach(c => c.classList.remove('placed')); }
+        function checkExSentence(correct) {
+            if (exerciseState.answered) return; exerciseState.answered = true;
+            const user = window._exSentenceWords.join(' ').toLowerCase(); const fb = document.getElementById('exFeedback');
+            const isCorrect = user === correct.toLowerCase();
+            if (isCorrect) { fb.className = 'feedback show correct'; fb.querySelector('.feedback-title').innerHTML = '✅ ¡Perfecto!'; fb.querySelector('.feedback-text').textContent = '¡Excelente!'; }
+            else { fb.className = 'feedback show incorrect'; fb.querySelector('.feedback-title').innerHTML = '❌ Revisa esta'; fb.querySelector('.feedback-text').textContent = `Correcto: "${correct}"`; }
+            recordResponse(exerciseState.activity.questions[exerciseState.currentQuestion], { isCorrect, userSentence: window._exSentenceWords.join(' '), correctSentence: correct });
+            document.getElementById('exCheckBtn').style.display = 'none'; document.getElementById('exNextBtn').style.display = 'inline-block'; document.getElementById('exNextBtn').disabled = false;
+        }
+        function nextExerciseQuestion() { exerciseState.currentQuestion++; exerciseState.answered = false; renderExerciseQuestion(); }
+        async function showExerciseResults() {
+            const total = exerciseState.activity.questions.length;
+            const id = Date.now().toString();
+            const result = { id, studentName: window.currentStudent.name, groupId: window.currentStudent.groupId, activityId: exerciseState.activity.id, total: total, completed: true, date: new Date().toISOString(), responses: exerciseState.responses };
+            DB.results.push(result); saveLocalCache();
+            await saveToFirestore('results', result, id);
+            const container = document.getElementById(`spage-${exerciseState.type}`);
+            container.innerHTML = `<div class="exercise-header"><button class="back-btn" onclick="showStudentPage('home')">← Volver</button></div><div class="results-card"><div class="results-emoji">✨</div><h2 class="results-title">¡Actividad completada!</h2><p class="results-subtitle">${exerciseState.activity.title}</p><div style="margin-bottom:24px;"><p style="color:var(--text-light);">Puedes revisar tus respuestas para ver en qué te equivocaste y aprender</p></div><div class="action-buttons" style="justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="viewResponseDetailFullscreen('${result.id}','${window.currentStudent.name}')">👁️ Revisar mis respuestas</button><button class="btn btn-secondary" onclick="showStudentPage('home')">🏠 Volver al inicio</button></div></div>`;
+        }
+        function exitPreview() { window.previewMode = false; window.currentStudent = null; document.getElementById('studentView').classList.add('hidden'); document.getElementById('teacherDashboard').classList.remove('hidden'); updateTeacherDashboard(); showTeacherPage('myActivities'); }
+
+        // ==================== INIT ====================
+        loadInitialData();
+    </script>
+</body>
+
+</html>
